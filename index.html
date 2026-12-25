@@ -612,7 +612,8 @@
 </main>
 
 <!-- Musik -->
-<audio id="bgm" src="musik/lagu.mp3..mp3" loop preload="none"></audio>
+<audio id="bgm" src="musik/lagu.mp3..mp3" loop preload="auto"></audio>
+<div id="musicHint">Lagunya belum bisa diputar. Coba ketuk tombolnya lagi.</div>
 <button id="musicBtn" aria-pressed="false"><span class="note">🎵</span><span id="musicLabel">putar lagu</span></button>
 
 <!-- Lightbox -->
@@ -1010,14 +1011,7 @@ renderNotes();
 // Musik
 const bgm = $("bgm"), musicBtn = $("musicBtn");
 let musicOn = false;
-musicBtn.addEventListener("click", () => {
-  if (musicOn) {
-    bgm.pause(); musicOn = false;
-    musicBtn.classList.remove("playing");
-    $("musicLabel").textContent = "putar lagu";
-    musicBtn.setAttribute("aria-pressed", "false");
-    return;
-  }
+function playMusic() {
   bgm.play().then(() => {
     musicOn = true;
     musicBtn.classList.add("playing");
@@ -1025,6 +1019,13 @@ musicBtn.addEventListener("click", () => {
     musicBtn.setAttribute("aria-pressed", "true");
     $("musicHint").style.display = "none";
   }).catch(() => { $("musicHint").style.display = "block"; });
+}
+musicBtn.addEventListener("click", () => {
+  if (!musicOn) return playMusic();
+  bgm.pause(); musicOn = false;
+  musicBtn.classList.remove("playing");
+  $("musicLabel").textContent = "putar lagu";
+  musicBtn.setAttribute("aria-pressed", "false");
 });
 bgm.addEventListener("error", () => { $("musicHint").style.display = "block"; });
 
@@ -1062,7 +1063,8 @@ function burstConfetti(n) {
 $("envelope").addEventListener("click", () => {
   const env = $("envelope");
   if (env.classList.contains("open")) return;
-  env.classList.add("open");                                        // flap terbuka
+  env.classList.add("open");
+  playMusic();                                        // flap terbuka
   setTimeout(() => env.classList.add("lift"), 600);                 // amplop terangkat dan memudar
   setTimeout(() => $("waveSweep").classList.add("in"), 900);        // ombak naik berlapis
   setTimeout(() => {                                                // ombak surut, halaman utama muncul
